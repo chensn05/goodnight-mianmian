@@ -727,7 +727,7 @@ export function startGame(canvas2d, canvas3d) {
     drawText(ctx, '身体是圈养的，灵魂是野生的', 480, 258, 22, P.peach, 500)
     const a = 0.5 + 0.3 * Math.sin(t * 3)
     drawText(ctx, '点击任意处开始', 480, 520, 20, `rgba(245,200,150,${a.toFixed(3)})`, 500)
-    drawText(ctx, '🔊 点击右上角图标可静音', 480, 564, 14, 'rgba(122,104,128,0.6)', 400)
+    drawText(ctx, '🔊 手机端请先关掉静音开关', 480, 564, 14, 'rgba(122,104,128,0.6)', 400)
   }
 
   function drawBedroomHUD() {

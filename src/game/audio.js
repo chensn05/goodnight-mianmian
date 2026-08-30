@@ -37,8 +37,20 @@ export function createAudio() {
       musicBus = ac.createGain(); musicBus.gain.value = 0.5; musicBus.connect(master)
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.55; sfxBus.connect(master)
       ambientBus = ac.createGain(); ambientBus.gain.value = 0.6; ambientBus.connect(master)
+      // 状态恢复时自动重试 resume（移动端常中断）
+      ac.addEventListener('statechange', () => {
+        if (ac.state === 'interrupted' || ac.state === 'suspended') {
+          ac.resume().catch(() => {})
+        }
+      })
     }
-    if (ac.state === 'suspended') ac.resume()
+    if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {})
+    // 如果之前设置了环境音但 ac 还没建，现在补上
+    if (ambientType !== 'none') {
+      const t = ambientType
+      ambientType = 'none'
+      setAmbient(t)
+    }
   }
 
   function tone(f, t0, dur, type, vol, bus, attack = 0.01) {
