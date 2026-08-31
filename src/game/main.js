@@ -216,6 +216,20 @@ export function startGame(canvas2d, canvas3d) {
     audio.setAmbient('night')
   }
 
+  // 中途退出：带星星回卧室
+  function exitDream() {
+    if (dream.stars > 0) game.stardust += dream.stars
+    if (dream.endless) {
+      const dM = Math.floor(dream.maxDist * 0.4)
+      if (dM > game.endlessBest) game.endlessBest = dM
+    }
+    saveAll()
+    if (bedroom) { bedroom.reset(); bedroom.applyInventory(game) }
+    state = 'bedroom'
+    audio.setMode('bedroom')
+    audio.setAmbient('night')
+  }
+
   // 通关后直接进下一关（不回卧室）
   function continueNextLevel() {
     if (bedroom) bedroom.reset()
@@ -491,6 +505,10 @@ export function startGame(canvas2d, canvas3d) {
     
     if (state === 'dream') {
       const { x, y } = toLogical(e, canvas2d)
+      // 静音按钮
+      if (hitCircle(x, y, LW - 36, 34, 24)) { audio.toggleMute(); return }
+      // 退出按钮（静音左边）
+      if (hitCircle(x, y, LW - 88, 34, 24)) { exitDream(); return }
       dream.pointerDown(e.pointerId, x, y)
       return
     }
@@ -580,6 +598,7 @@ export function startGame(canvas2d, canvas3d) {
 
   function onKey(e) {
     if (e.code === 'Escape' && state === 'shop') { state = 'bedroom'; return }
+    if (e.code === 'Escape' && state === 'dream') { exitDream(); return }
     if (e.code === 'Space') {
       e.preventDefault()
       if (state === 'title') enterBedroom()
@@ -984,6 +1003,19 @@ export function startGame(canvas2d, canvas3d) {
     ctx.fillStyle = audio.muted ? P.peach : P.gold
     ctx.font = `700 22px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
     ctx.fillText(audio.muted ? '✕' : '♪', LW - 36, 34)
+    // 梦境里画退出按钮（门 + 箭头）
+    if (state === 'dream') {
+      ctx.fillStyle = 'rgba(36,31,61,0.4)'
+      circle(ctx, LW - 88, 34, 22); ctx.fill()
+      ctx.strokeStyle = P.gold; ctx.lineWidth = 2.2
+      // 门框
+      rr(ctx, LW - 96, 26, 12, 16, 2); ctx.stroke()
+      // 箭头
+      ctx.beginPath()
+      ctx.moveTo(LW - 90, 34); ctx.lineTo(LW - 82, 34)
+      ctx.moveTo(LW - 85, 30); ctx.lineTo(LW - 82, 34); ctx.lineTo(LW - 85, 38)
+      ctx.stroke()
+    }
   }
 
   // 竖屏提示（手机端）
